@@ -1,45 +1,26 @@
 import numpy as np
 import QR_Householder as qr
 
-def get_standarized(A):
-    Z = (A - np.mean(A, axis=0)) / np.std(A, axis=0, ddof=1)
-    return Z
 
+def get_eigen_from_qr(A, tol=1e-10, max_iter=100000):
+    """Eigenvalues and eigenvectors (columns) of a symmetric matrix, largest eigenvalue first.
 
-def get_covariance(A, Z):
-    cz = (1 / (len(A) - 1)) * Z.transpose() @ Z
-    return cz
-
-
-def get_eigen_from_qr(A):
-    Q, R = qr.qr_decomp(A)
-    A = np.transpose(Q) @ A @ Q
-    prev_eigvec = eigvec = Q
-
-    error = 1
-    while error > 0.1:
+    QR iteration: each step replaces A by R Q = Q^T A Q, which converges to a diagonal matrix of eigenvalues,
+    and the product of the Qs converges to the eigenvectors. It stops when the off-diagonal part of A is
+    below tol times the norm of A.
+    """
+    A = np.array(A, dtype=float)
+    eigvec = np.identity(len(A))
+    limit = tol * np.linalg.norm(A)
+    for _ in range(max_iter):
+        if np.linalg.norm(A - np.diag(np.diag(A))) <= limit:
+            break
         Q, R = qr.qr_decomp(A)
-        A = np.transpose(Q) @ A @ Q
+        A = R @ Q
         eigvec = eigvec @ Q
-        error = np.linalg.norm(eigvec + prev_eigvec)
-        prev_eigvec = eigvec
+    else:
+        raise RuntimeError('QR iteration did not converge in {} steps'.format(max_iter))
 
-    Q, R = qr.qr_decomp(A)
-    eigvec = eigvec @ Q
     eigval = np.diag(A)
-    return eigval, eigvec
-
-
-def average_matrix(matrices):
-    total_sum = np.zeros((len(matrices[0]), len(matrices[0][0])))
-    qty=0
-    for image in matrices:
-        total_sum += image
-        qty+=1
-    print(total_sum)
-    print(qty)
-    ans = np.zeros((len(total_sum), len(total_sum[0])), dtype=np.uint8)
-    for i in range(0, len(total_sum)):
-        for j in range(0, len(total_sum[0])):
-            ans[i][j] = total_sum[i][j] / qty
-    return ans
+    order = np.argsort(eigval)[::-1]
+    return eigval[order], eigvec[:, order]

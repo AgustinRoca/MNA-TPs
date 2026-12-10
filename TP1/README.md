@@ -1,26 +1,44 @@
-# mna-2020
+# TP1: reconocimiento de caras con PCA y Kernel PCA
 
-## Instalación:
+Clasifica caras de seis personas con autocaras (PCA) o con Kernel PCA (kernel polinomial de grado 2), y una SVM lineal.
+Los autovalores y autovectores se calculan con iteración QR y una descomposición QR por Householder, implementadas a
+mano en `Matrix_Handling_Functions.py` y `QR_Householder.py`.
 
-Para usar este programa es necesario python e instalar las dependencias listadas en el archivo
-```requirements.txt```
+Las fotos están en `fotos/`: una carpeta por persona, con diez imágenes `1.pgm` a `10.pgm` en escala de grises, de 113
+píxeles de ancho por 150 de alto. Para agregar una persona alcanza con agregar su carpeta.
+
+## Instalación
+
+Con Python 3 (probado con 3.12):
+```
+pip install -r requirements.txt
+```
 
 ## Ejecución
 
-Para correr el proyecto simplemente ejecutar (el programa debería guiarlo a través de los siguientes pasos):
 ```
 python main.py
 ```
-Luego elegir la opción deseada:
-* 1, para testear los métodos.
+Primero se elige la acción:
+* 1, para testear un método. Entrena con las primeras fotos de cada persona, mide la precisión sobre las siguientes
+  usando de 1 a 29 autocaras y grafica el error. PCA entrena con las fotos 1 a 3 y testea con las 4 a 10; KPCA entrena
+  con las 1 a 6 y testea con las 7 a 10.
 * 2, para clasificar una imagen.
 
-Independientemente de la opción elegida, luego hay que elegir el método:
+Después se elige el método:
 * 1, para PCA.
 * 2, para KPCA.
 
-Si se eligió testear un método entonces comenzará el programa, sino se pedirán dos parámetros más:
-1. Qué persona se desea clasificar (agustin, augusto, catalina, francisco, guido o nicolas).
-2. Qué imagen usar para la clasificación (un número del 1-10).
+Para clasificar una imagen se piden dos datos más:
+1. Qué persona se desea clasificar (el nombre de una carpeta de `fotos/`).
+2. Qué foto usar (un número del 1 al 10).
 
-Para utilizar imágenes distintas a las brindadas en la base de datos procurar usar imágenes en formato pgm de 150 píxeles de alto por 113 píxeles de ancho.
+Para clasificar, PCA entrena con las fotos 1 a 6 de cada persona y KPCA con las 1 a 4, así que una foto de ese rango ya
+la vio en el entrenamiento.
+
+## Tests
+
+Desde esta carpeta, con pytest instalado:
+```
+python -m pytest tests
+```

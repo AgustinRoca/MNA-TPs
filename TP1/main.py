@@ -1,47 +1,48 @@
-import pca as pca
-import kpca as kpca
+import os
+import sys
+
+import faces
+import kpca
+import pca
+
+ROOTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fotos')
+
+# Photos per person used to train and to test each method (the photos are numbered 1 to 10)
+TRAIN_PCA, TEST_PCA = 3, 7
+TRAIN_KPCA, TEST_KPCA = 6, 4
+# Photos per person used to train before classifying a single photo
+CLASSIFY_TRAIN_PCA = 6
+CLASSIFY_TRAIN_KPCA = 4
+
 
 def main():
-    rootdir = 'fotos'
-    
-    kernel_degree = 2
-    kernel_ctx = 1
-    kernel_denom = 30
-    
-    people_number = 6
-
-    train_number_kpca = 6 
-    test_number_kpca = 4
-
-    train_number_pca = 3 
-    test_number_pca = 7
-
     action_op = input('Elegi la accion que queres realizar:\n 1 -> Testear un metodo(pca o kpca) \n 2 -> Clasificar una imagen \n Eleccion(1 o 2): ')
     method_op = input('Elegi el metodo:\n 1 -> PCA \n 2 -> KPCA \n Eleccion(1 o 2): ')
+    if action_op not in ('1', '2'):
+        sys.exit('Invalid action')
+    if method_op not in ('1', '2'):
+        sys.exit('Invalid method')
 
     if action_op == '1':
         if method_op == '1':
-            pca.pca(rootdir, people_number, train_number_pca, test_number_pca)
-        elif method_op == '2':
-            kpca.kpca(rootdir, people_number, train_number_kpca, test_number_kpca, kernel_denom, kernel_ctx, kernel_degree)
+            pca.pca(ROOTDIR, TRAIN_PCA, TEST_PCA)
         else:
-            print("Invalid method")
-            exit(1)
+            kpca.kpca(ROOTDIR, TRAIN_KPCA, TEST_KPCA)
+        return
 
-    elif action_op == '2':
-        name_face = input('Introducir nombre de la persona.\nOpciones:\tagustin\n\t\taugusto\n\t\tcatalina\n\t\tfrancisco\n\t\tguido\n\t\tnicolas\nSu eleccion: ')
-        number_face = input('Introducir numero de la foto[1-10]: ')
+    names = faces.people(ROOTDIR)
+    name_face = input('Introducir nombre de la persona.\nOpciones:\t' + '\n\t\t'.join(names) + '\nSu eleccion: ')
+    number_face = input('Introducir numero de la foto[1-{}]: '.format(faces.IMAGES_PER_PERSON))
+    if name_face not in names:
+        sys.exit('Invalid person')
+    if number_face not in [str(i) for i in range(1, faces.IMAGES_PER_PERSON + 1)]:
+        sys.exit('Invalid photo number')
 
-        if method_op == '1':
-            pca.classify_face_by_pca(rootdir, people_number, 6, name_face, number_face)
-        elif method_op == '2':
-            kpca.classify_face_by_kpca(rootdir, people_number, 4, name_face, number_face)
-        else:
-            print("Invalid method")
-            exit(1)
+    if method_op == '1':
+        pca.classify_face_by_pca(ROOTDIR, CLASSIFY_TRAIN_PCA, name_face, number_face)
     else:
-        print("Invalid action")
-        exit(1)
+        kpca.classify_face_by_kpca(ROOTDIR, CLASSIFY_TRAIN_KPCA, name_face, number_face)
+
 
 if __name__ == '__main__':
     main()

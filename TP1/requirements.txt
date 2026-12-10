@@ -1,5 +1,4 @@
 numpy
+scikit-learn
+matplotlib
 opencv-python
-cmake
-face-recognition
-sklearn

@@ -11,13 +11,19 @@ import numpy as np
 def householder(a):
     u = a.copy()
     u[0] = u[0] + np.copysign(np.linalg.norm(a), a[0])
-    return np.identity(len(u)) - ((2 * (u @ u.transpose())) / (u.transpose() @ u))
+    norm2 = (u.transpose() @ u).item()
+    if norm2 == 0:
+        # The column is already zero: nothing to reflect
+        return np.identity(len(u))
+    return np.identity(len(u)) - 2 * (u @ u.transpose()) / norm2
 
 
 def qr_decomp(A):
+    """Reduced QR decomposition: for an m x n matrix, Q is m x min(m, n) with orthonormal columns and R is
+    min(m, n) x n upper triangular."""
     m, n = A.shape
     Q = np.identity(m)
-    R = A.copy()
+    R = np.array(A, dtype=float)
 
     min_dim = min(m, n)
     for k in range(0, min_dim):
@@ -27,4 +33,4 @@ def qr_decomp(A):
         Q = Q @ H
         R = H @ R
 
-    return Q[:, :n], np.triu(R[:m])
+    return Q[:, :min_dim], np.triu(R[:min_dim])
