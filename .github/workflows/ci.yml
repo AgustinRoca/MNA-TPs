@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  tp1:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TP1
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest tests -v
+
+  tp2:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TP2
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends octave
+      - run: python3 tests/emulate_spmd.py . /tmp/emu
+      - run: octave --no-gui -q -p /tmp/emu tests/test_orders.m
