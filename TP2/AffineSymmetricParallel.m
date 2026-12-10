@@ -1,36 +1,29 @@
 function U = AffineSymmetricParallel(delta_t, U, k, q)
+  % Worker j (j <= q/2) integrates with j substeps starting with the linear part;
+  % worker q/2 + j does the same starting with the nonlinear part. q must be even.
 
   X = U;
 
-  m = floor(q/2);
+  m = q / 2;
 
   gamas = SymmetricGamas(q);
 
   spmd(q)
 
-     for j = 1:m
-
-      if labindex == j 
-
-        for i = 1:labindex
-          X = NoLineal(delta_t/labindex, Lineal(delta_t/labindex, X, k), k); %I-
-        end
-
-        X = gamas(labindex) .* X;
-
+    if labindex <= m
+      j = labindex;
+      for i = 1:j
+        X = NoLineal(delta_t/j, Lineal(delta_t/j, X, k), k); %I-
       end
-      
-      if labindex == j + m  
-
-         for i = 1:labindex-m 
-             X= NoLineal(delta_t/(labindex-m), Lineal(delta_t/(labindex-m), X, k), k); %I+
-         end
-
-         X = gamas(labindex-m) .* X; 
-
+    else
+      j = labindex - m;
+      for i = 1:j
+        X = Lineal(delta_t/j, NoLineal(delta_t/j, X, k), k); %I+
       end
-       
-     end
+    end
+
+    X = gamas(j) .* X;
+
   end
 
   for i = 2:q

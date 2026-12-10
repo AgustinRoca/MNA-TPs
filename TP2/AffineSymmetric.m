@@ -2,7 +2,7 @@ function U = AffineSymmetric(delta_t, U, k, q)
   
   Z = 0;
 
-  m = floor(q/2);
+  m = q / 2;
 
   gamas = SymmetricGamas(q);
   

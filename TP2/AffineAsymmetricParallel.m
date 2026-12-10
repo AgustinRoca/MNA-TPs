@@ -1,27 +1,18 @@
 function U = AffineAsymmetricParallel(delta_t, U, k, q)
+% Worker j integrates with j Lie-Trotter substeps of size delta_t/j and applies its weight.
 
 X = U;
-
-m = floor(q/2);
 
 gamas = AsymmetricGamas(q);
 
 spmd(q)
 
-    for i = 1:m
-        
-        if labindex == i 
-            
-            for it = 1:labindex
-                X = NoLineal(delta_t/labindex, Lineal(delta_t/labindex, X, k), k);
-            end
-            
-            
-        end
-        X = gamas(labindex) .* X;
-
+    j = labindex;
+    for it = 1:j
+        X = NoLineal(delta_t/j, Lineal(delta_t/j, X, k), k);
     end
-    
+    X = gamas(j) .* X;
+
 end
 
 for i = 2:q

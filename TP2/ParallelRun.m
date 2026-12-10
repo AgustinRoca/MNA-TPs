@@ -11,7 +11,6 @@ IntFin = 32 * pi;
 tic
 x = CropInterval(IntStart, IntFin,N);
 d_t = 0.1;
-d_x = x(2) - x(1);
 d_k = (2*pi)/(N*(x(2)-x(1)));
 k = [0:N/2-1 0 -N/2+1:-1]' * d_k;
 q = 4;
@@ -23,6 +22,8 @@ if method == 1
     [tt, uu] = Solver(d_t, x,k,q,0,@AffineSymmetricParallel);
 elseif method == 2
     [tt, uu] = Solver(d_t, x,k,q,0,@AffineAsymmetricParallel);
+else
+    error('method must be 1 or 2');
 end
     
 surf(tt, x, uu), shading interp, lighting phong, axis tight
